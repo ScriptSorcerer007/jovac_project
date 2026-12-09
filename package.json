@@ -1,0 +1,11 @@
+{
+  "name": "material-science-property-prediction",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional npm command wrapper for the Flask application. The backend is Python/Flask, not Node.js.",
+  "scripts": {
+    "dev": "python backend/app.py",
+    "start": "python backend/app.py",
+    "train": "python train_model.py"
+  }
+}

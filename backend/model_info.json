@@ -1,0 +1,147 @@
+{
+  "trained_at_utc": "2026-12-09T16:25:42+00:00",
+  "dataset": {
+    "name": "Composite Material Tensile Strength Dataset",
+    "source_url": "https://www.kaggle.com/datasets/meruvakodandasuraj/composite-material-tensile-strength-dataset",
+    "file": "dataset/composite_materials.csv",
+    "rows": 10000,
+    "columns": 8,
+    "synthetic": true,
+    "license": "CC0: Public Domain"
+  },
+  "target": {
+    "name": "tensile_strength_mpa",
+    "label": "Tensile Strength",
+    "unit": "MPa"
+  },
+  "features": [
+    {
+      "name": "fiber_type",
+      "label": "Fiber Type",
+      "type": "categorical",
+      "unit": "",
+      "description": "Reinforcing fibre family used in the composite.",
+      "categories": [
+        "Aramid",
+        "Basalt",
+        "Carbon",
+        "Glass"
+      ],
+      "default": "Glass"
+    },
+    {
+      "name": "resin_type",
+      "label": "Resin Type",
+      "type": "categorical",
+      "unit": "",
+      "description": "Polymer matrix (resin system) of the composite.",
+      "categories": [
+        "Epoxy",
+        "Phenolic",
+        "Polyester",
+        "Vinyl Ester"
+      ],
+      "default": "Phenolic"
+    },
+    {
+      "name": "density_g_cm3",
+      "label": "Composite Density",
+      "type": "numeric",
+      "unit": "g/cm\u00b3",
+      "description": "Density of the composite material.",
+      "min": 1.4,
+      "max": 2.2,
+      "step": 0.01,
+      "default": 1.8
+    },
+    {
+      "name": "layer_count",
+      "label": "Number of Layers",
+      "type": "numeric",
+      "unit": "layers",
+      "description": "Number of stacked layers in the laminate.",
+      "min": 6.0,
+      "max": 24.0,
+      "step": 1,
+      "default": 15.0
+    },
+    {
+      "name": "curing_temperature_c",
+      "label": "Curing Temperature",
+      "type": "numeric",
+      "unit": "\u00b0C",
+      "description": "Temperature used during the curing process.",
+      "min": 60.1,
+      "max": 160.0,
+      "step": 0.1,
+      "default": 110.6
+    },
+    {
+      "name": "fiber_volume_fraction",
+      "label": "Fiber Volume Fraction",
+      "type": "numeric",
+      "unit": "fraction (0\u20131)",
+      "description": "Share of the composite volume occupied by fibres.",
+      "min": 0.35,
+      "max": 0.7,
+      "step": 0.01,
+      "default": 0.53
+    },
+    {
+      "name": "void_content_pct",
+      "label": "Void Content",
+      "type": "numeric",
+      "unit": "%",
+      "description": "Percentage of voids (manufacturing defects).",
+      "min": 0.5,
+      "max": 3.5,
+      "step": 0.01,
+      "default": 1.99
+    }
+  ],
+  "selected_model": "random_forest",
+  "selected_model_label": "Random Forest Regressor",
+  "metrics": {
+    "selection_metric": "test R\u00b2 (higher is better)",
+    "models": {
+      "linear_regression": {
+        "train": {
+          "mae": 99.9755,
+          "mse": 18997.8961,
+          "rmse": 137.8329,
+          "r2": 0.9507
+        },
+        "test": {
+          "mae": 97.2777,
+          "mse": 18773.7621,
+          "rmse": 137.0174,
+          "r2": 0.9523
+        }
+      },
+      "random_forest": {
+        "train": {
+          "mae": 27.4946,
+          "mse": 1376.7062,
+          "rmse": 37.104,
+          "r2": 0.9964
+        },
+        "test": {
+          "mae": 60.7537,
+          "mse": 6295.5748,
+          "rmse": 79.3447,
+          "r2": 0.984
+        }
+      }
+    }
+  },
+  "train_test_split": {
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "overfitting_gap_r2": 0.0124,
+  "notes": [
+    "The dataset is synthetically generated (confirmed by the Kaggle source).",
+    "Predictions are estimates for learning and research, not experimental material certifications.",
+    "Input ranges shown in the web form come from the training CSV."
+  ]
+}

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Predict the tensile strength of fiber-reinforced composite materials from composition and manufacturing parameters using machine learning.">
+  <title>MatSci Predict — Composite Tensile Strength</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="background-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#home" data-page="home" aria-label="MatSci Predict home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <path d="M16 3 28 10v12L16 29 4 22V10L16 3Z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M4 10l12 7 12-7M16 17v12M10 6.5l12 7M22 6.5l-12 7" stroke="currentColor" stroke-width="1.1" opacity=".65"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>MatSci Predict</strong>
+          <small>Composite tensile strength</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#home" data-page="home" class="nav-link is-active">Home</a>
+        <a href="#predict" data-page="predict" class="nav-link">Predict</a>
+        <a href="#results" data-page="results" class="nav-link">Results</a>
+        <a href="#about" data-page="about" class="nav-link">About</a>
+      </nav>
+
+      <div class="model-status" id="model-status" title="Checking backend status...">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="model-status-text">Checking model…</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================== HOME ============================== -->
+    <section class="page is-active" id="page-home" aria-labelledby="home-title">
+      <div class="container hero">
+        <div class="hero-content">
+          <p class="eyebrow"><span class="eyebrow-line"></span>Material science · Machine learning</p>
+          <h1 id="home-title">Predict composite tensile strength <span>before you manufacture.</span></h1>
+          <p class="hero-lede">
+            Enter the fibre type, resin system, density and manufacturing parameters of a
+            fibre-reinforced composite. A trained regression model estimates its tensile
+            strength in megapascals (MPa).
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" data-page="predict">
+              Start prediction
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="btn btn-ghost" type="button" data-page="about">How it works</button>
+          </div>
+          <p class="hero-note">
+            Trained on 10,000 synthetic composite records from Kaggle.
+            Estimates only — not an experimental certification.
+          </p>
+        </div>
+
+        <aside class="specimen-card" aria-label="Dataset overview">
+          <div class="specimen-top">
+            <span class="mini-label">SPECIMEN PROFILE</span>
+            <span class="specimen-id">FRP / 7P</span>
+          </div>
+          <div class="laminate" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <dl class="specimen-list">
+            <div><dt>Reinforcement</dt><dd>Glass · Carbon · Aramid · Basalt</dd></div>
+            <div><dt>Matrix</dt><dd>Epoxy · Polyester · Vinyl Ester · Phenolic</dd></div>
+            <div><dt>Process inputs</dt><dd>7 material &amp; manufacturing parameters</dd></div>
+            <div><dt>Predicted property</dt><dd>Tensile strength (MPa)</dd></div>
+          </dl>
+          <div class="specimen-foot">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Regression pipeline · ready to query
+          </div>
+        </aside>
+      </div>
+
+      <div class="container">
+        <div class="stat-strip" aria-label="Model and dataset facts">
+          <div class="stat-card">
+            <span class="stat-label">Dataset records</span>
+            <strong class="stat-value" id="stat-rows">—</strong>
+            <span class="stat-hint">Synthetic composite samples</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Input features</span>
+            <strong class="stat-value" id="stat-features">—</strong>
+            <span class="stat-hint">2 categorical · 5 numerical</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Test R² score</span>
+            <strong class="stat-value" id="stat-r2">—</strong>
+            <span class="stat-hint">Measured on 20% hold-out data</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Selected model</span>
+            <strong class="stat-value stat-value-sm" id="stat-model">—</strong>
+            <span class="stat-hint">Chosen by test performance</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container home-section">
+        <div class="section-heading">
+          <p class="eyebrow"><span class="eyebrow-line"></span>From composition to property</p>
+          <h2>A simple, honest regression workflow</h2>
+          <p>
+            The application loads the actual Kaggle CSV, learns patterns between material
+            parameters and measured tensile strength, then applies the same preprocessing
+            pipeline to every new prediction.
+          </p>
+        </div>
+        <div class="process-grid">
+          <article class="process-card">
+            <span class="process-number">01</span>
+            <h3>Describe the material</h3>
+            <p>Provide the same seven features that exist in the training dataset. No hidden or invented variables.</p>
+          </article>
+          <article class="process-card">
+            <span class="process-number">02</span>
+            <h3>Validate the input</h3>
+            <p>Values are checked against the ranges observed in the CSV, and categories must be valid dataset categories.</p>
+          </article>
+          <article class="process-card">
+            <span class="process-number">03</span>
+            <h3>Run the pipeline</h3>
+            <p>One-hot encoding, imputation and the trained regressor run together as a single saved scikit-learn pipeline.</p>
+          </article>
+          <article class="process-card">
+            <span class="process-number">04</span>
+            <h3>Read the estimate</h3>
+            <p>The result card reports tensile strength in MPa along with the exact parameters used for the estimate.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= PREDICT ============================= -->
+    <section class="page" id="page-predict" aria-labelledby="predict-title" hidden>
+      <div class="container page-header">
+        <p class="eyebrow"><span class="eyebrow-line"></span>Prediction workspace</p>
+        <h1 id="predict-title" class="page-title">Define your composite</h1>
+        <p class="page-lede">
+          All fields are required. Ranges and categories are generated from the real training
+          dataset, so the form always matches the model's feature schema.
+        </p>
+      </div>
+
+      <div class="container predict-layout">
+        <div class="card form-card">
+          <div class="card-head">
+            <div>
+              <h2>Material parameters</h2>
+              <p>Enter composition and manufacturing values.</p>
+            </div>
+            <span class="step-badge">Input set</span>
+          </div>
+
+          <div class="alert alert-error" id="form-alert" role="alert" hidden>
+            <strong id="form-alert-title">Something went wrong.</strong>
+            <ul id="form-alert-details"></ul>
+          </div>
+
+          <div class="schema-loading" id="schema-loading">
+            <span class="spinner" aria-hidden="true"></span>
+            Loading feature schema from the backend…
+          </div>
+
+          <form id="prediction-form" novalidate hidden>
+            <div class="form-grid" id="form-fields"></div>
+            <div class="form-actions">
+              <button class="btn btn-primary btn-wide" type="submit" id="predict-button">
+                <span class="spinner btn-spinner" id="predict-spinner" aria-hidden="true" hidden></span>
+                <span id="predict-button-label">Predict tensile strength</span>
+              </button>
+              <button class="btn btn-ghost" type="button" id="reset-button">Reset defaults</button>
+            </div>
+            <p class="form-footnote">
+              Predictions are generated by the trained ML model, not from a lookup table.
+              Numerical inputs are limited to the observed training range.
+            </p>
+          </form>
+        </div>
+
+        <aside class="predict-aside">
+          <div class="card aside-card">
+            <span class="mini-label">ACTIVE MODEL</span>
+            <h3 id="aside-model">Loading…</h3>
+            <p id="aside-target">Target: Tensile Strength (MPa)</p>
+            <dl class="metric-list" id="aside-metrics">
+              <div><dt>Test R²</dt><dd>—</dd></div>
+              <div><dt>Test RMSE</dt><dd>—</dd></div>
+              <div><dt>Test MAE</dt><dd>—</dd></div>
+            </dl>
+            <p class="aside-note" id="aside-split">80:20 train-test split · random_state = 42</p>
+          </div>
+
+          <div class="card aside-card">
+            <span class="mini-label">VALID INPUT RANGES</span>
+            <h3>Observed in the dataset</h3>
+            <ul class="range-list" id="range-list">
+              <li>Waiting for schema…</li>
+            </ul>
+            <p class="aside-note">
+              These are measured min–max values from the Kaggle CSV, not assumed engineering limits.
+            </p>
+          </div>
+
+          <div class="card aside-card aside-warning">
+            <span class="mini-label">PLEASE NOTE</span>
+            <p>
+              The dataset is synthetically generated. This tool is for learning and research;
+              it does not certify a material for real engineering use.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================= RESULTS ============================= -->
+    <section class="page" id="page-results" aria-labelledby="results-title" hidden>
+      <div class="container page-header">
+        <p class="eyebrow"><span class="eyebrow-line"></span>Model output</p>
+        <h1 id="results-title" class="page-title">Prediction result</h1>
+        <p class="page-lede">The estimated tensile strength and the exact parameters supplied to the model.</p>
+      </div>
+
+      <div class="container">
+        <div class="card empty-state" id="results-empty">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+              <path d="M8 36h32M12 36V20l12-8 12 8v16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 36V26h12v10M20 20h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2>No prediction yet</h2>
+          <p>Fill in the material parameters to generate your first tensile-strength estimate.</p>
+          <button class="btn btn-primary" type="button" data-page="predict">Go to prediction form</button>
+        </div>
+
+        <div id="results-content" hidden>
+          <div class="result-layout">
+            <div class="card result-card">
+              <div class="result-top">
+                <span class="mini-label">ESTIMATED TENSILE STRENGTH</span>
+                <span class="result-model-tag" id="result-model">—</span>
+              </div>
+              <div class="result-value-row">
+                <strong class="result-value" id="result-value">—</strong>
+                <span class="result-unit">MPa</span>
+              </div>
+              <p class="result-caption" id="result-caption">Calculated by the saved scikit-learn pipeline.</p>
+              <div class="result-actions">
+                <button class="btn btn-primary" type="button" data-page="predict">Edit parameters</button>
+                <button class="btn btn-ghost" type="button" id="new-prediction-button">Start over</button>
+              </div>
+              <p class="result-disclaimer">
+                This is a model estimate from synthetic data. It is not a measured
+                laboratory value, design allowable, or material certification.
+              </p>
+            </div>
+
+            <div class="card inputs-card">
+              <div class="card-head">
+                <div>
+                  <h2>Parameters used</h2>
+                  <p>Values sent to the prediction endpoint.</p>
+                </div>
+              </div>
+              <dl class="inputs-list" id="result-inputs"></dl>
+            </div>
+          </div>
+
+          <div class="card comparison-card">
+            <div class="card-head">
+              <div>
+                <h2>Model comparison</h2>
+                <p>Actual test-set metrics for both trained models. The higher test R² was selected.</p>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Model</th>
+                    <th scope="col">MAE (MPa)</th>
+                    <th scope="col">RMSE (MPa)</th>
+                    <th scope="col">MSE</th>
+                    <th scope="col">R²</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="comparison-body">
+                  <tr><td colspan="6">Metrics load with the model schema.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ABOUT ============================== -->
+    <section class="page" id="page-about" aria-labelledby="about-title" hidden>
+      <div class="container page-header">
+        <p class="eyebrow"><span class="eyebrow-line"></span>Background</p>
+        <h1 id="about-title" class="page-title">About this project</h1>
+        <p class="page-lede">
+          A beginner-friendly machine learning project that connects materials science with a
+          supervised regression workflow.
+        </p>
+      </div>
+
+      <div class="container about-layout">
+        <article class="card about-card">
+          <span class="mini-label">THE PROPERTY</span>
+          <h2>What is tensile strength?</h2>
+          <p>
+            Tensile strength is the maximum stress a material can withstand while being pulled
+            apart before it fails. It is measured in megapascals (MPa), where 1 MPa equals one
+            newton per square millimetre. A higher value means the material can carry more load
+            in tension.
+          </p>
+          <p>
+            For fibre-reinforced composites, tensile strength depends on the fibres, the resin
+            matrix, how much fibre is present, how the layers are stacked, and manufacturing
+            defects such as voids.
+          </p>
+        </article>
+
+        <article class="card about-card">
+          <span class="mini-label">THE DATA</span>
+          <h2>Composite Material Tensile Strength Dataset</h2>
+          <p>
+            The project uses the actual
+            <a href="https://www.kaggle.com/datasets/meruvakodandasuraj/composite-material-tensile-strength-dataset" target="_blank" rel="noopener noreferrer">Kaggle dataset</a>
+            published by Meruva Kodanda Suraj (CC0 Public Domain). It contains 10,000 rows and
+            seven input features: fibre type, resin type, density, layer count, curing
+            temperature, fibre volume fraction and void content.
+          </p>
+          <p>
+            The target column is <code>tensile_strength_mpa</code>. The Kaggle description
+            confirms the dataset is <strong>synthetic</strong>: values were generated from
+            physics-inspired relationships with controlled noise. It is therefore useful for
+            learning and benchmarking, not for engineering design decisions.
+          </p>
+        </article>
+
+        <article class="card about-card about-wide">
+          <span class="mini-label">THE METHOD</span>
+          <h2>How regression and the models work</h2>
+          <div class="explain-grid">
+            <div>
+              <h3>Supervised regression</h3>
+              <p>
+                Each row has inputs (material parameters) and a known output (tensile strength).
+                Regression learns a mathematical relationship that maps new inputs to a
+                continuous output. Here, 80% of rows train the models and 20% are held back to
+                measure performance on unseen data (<code>random_state=42</code>).
+              </p>
+            </div>
+            <div>
+              <h3>Preprocessing</h3>
+              <p>
+                Categorical columns are converted to numeric columns with
+                <code>OneHotEncoder</code>. Missing values are filled with the median (numbers)
+                or most frequent value (categories). Numeric features are standardised for
+                Linear Regression. The preprocessing and model are saved together, so training
+                and prediction always use identical transformations.
+              </p>
+            </div>
+            <div>
+              <h3>Linear Regression baseline</h3>
+              <p>
+                A simple model that assumes tensile strength changes linearly with each encoded
+                feature. It is fast and easy to interpret, and provides a fair baseline for
+                comparison.
+              </p>
+            </div>
+            <div>
+              <h3>Random Forest Regressor</h3>
+              <p>
+                An ensemble of decision trees. Each tree learns different splits of the data,
+                and their predictions are averaged. This captures non-linear effects such as
+                layer count and void content without hand-crafted formulas.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card about-card about-wide">
+          <span class="mini-label">THE EVALUATION</span>
+          <h2>Metrics used</h2>
+          <div class="metric-explain">
+            <div><strong>MAE</strong><span>Average absolute error in MPa. Lower is better.</span></div>
+            <div><strong>MSE</strong><span>Mean squared error; penalises large mistakes more heavily. Lower is better.</span></div>
+            <div><strong>RMSE</strong><span>Square root of MSE, back in MPa. Lower is better.</span></div>
+            <div><strong>R²</strong><span>Fraction of target variance explained by the model. Closer to 1 is better.</span></div>
+          </div>
+          <p>
+            The better model is selected by test-set R². The training score is also compared
+            with the test score: a large gap would indicate overfitting, where the model
+            memorises training rows instead of generalising.
+          </p>
+        </article>
+
+        <article class="card disclaimer-card about-wide">
+          <div class="disclaimer-icon" aria-hidden="true">!</div>
+          <div>
+            <h2>Important disclaimer</h2>
+            <p>
+              The training data is synthetic and simplified. Predictions from this application
+              are estimates for education, demonstrations and research. They must not be used
+              for structural design, safety-critical decisions, or as a replacement for
+              physical tensile testing and material certification.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>MatSci Predict</strong>
+        <p>Supervised regression for composite tensile strength.</p>
+      </div>
+      <p class="footer-meta">
+        Data: Kaggle · CC0 Public Domain &nbsp;·&nbsp; Model: scikit-learn pipeline served by Flask
+      </p>
+    </div>
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
